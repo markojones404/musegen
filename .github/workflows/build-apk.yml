@@ -24,8 +24,10 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Accept Android SDK licenses
+        run: |
+          SDK_MANAGER=$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools" -name sdkmanager | sort -V | tail -n 1)
+          yes | "$SDK_MANAGER" --licenses > /dev/null 2>&1 || true
 
       - name: Install Capacitor dependencies
         run: npm install
@@ -49,4 +51,3 @@ jobs:
           name: SafeMulti-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
-          
