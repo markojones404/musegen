@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafeMulti — Pengelola Banyak Akun AI &amp; Proxy Lokal</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            studio: {
+              950: '#0a0a0b',
+              900: '#111114',
+              850: '#16161a',
+              800: '#1e1e24',
+              700: '#27272e'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      background-color: #0a0a0b;
+      color: #f4f4f5;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+    .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: #27272e; border-radius: 9999px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+    input, select, textarea { font-size: 16px; }
+    @media (min-width: 768px) {
+      input, select, textarea { font-size: 14px; }
+    }
+    .tap-target { min-height: 40px; }
+    @media (max-width: 640px) {
+      .tap-target { min-height: 44px; }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-studio-950 text-zinc-100 antialiased">
+  <!-- App Shell -->
+  <div class="min-h-screen flex flex-col">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 border-b border-zinc-800/80 bg-studio-950/90 backdrop-blur-md">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
+            <i data-lucide="shield-check" class="w-5 h-5 text-emerald-400"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-semibold tracking-tight text-white truncate">SafeMulti</h1>
+              <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                100% Lokal
+              </span>
+            </div>
+            <p class="text-[11px] text-zinc-400 truncate hidden sm:block">Pengelola Akun AI &amp; Proxy Aman · Tanpa Cookie / Server</p>
+          </div>
+        </div>
+
+        <!-- Primary Navigation Tabs (Desktop) -->
+        <nav class="hidden md:flex items-center bg-studio-900 border border-zinc-800 rounded-xl p-1 gap-1" aria-label="Navigasi utama">
+          <button type="button" data-tab="accounts" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
+            <i data-lucide="users" class="w-4 h-4"></i>
+            Akun AI
+          </button>
+          <button type="button" data-tab="proxies" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
+            <i data-lucide="network" class="w-4 h-4"></i>
+            Proxy Pool
+          </button>
+          <button type="button" data-tab="security" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
+            <i data-lucide="lock" class="w-4 h-4"></i>
+            Log &amp; Keamanan
+          </button>
+        </nav>
+
+        <!-- Action Button -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="btnQuickExport" title="Ekspor Cadangan JSON" class="tap-target hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-zinc-300 bg-studio-900 hover:bg-studio-800 border border-zinc-800 transition-colors">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            Backup
+          </button>
+          <button type="button" id="btnAddAccount" class="tap-target inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-zinc-950 bg-emerald-400 hover:bg-emerald-300 transition-colors shadow-sm shadow-emerald-500/20">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Tambah Akun</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Tabs -->
+      <div class="md:hidden border-t border-zinc-800/80 px-4 py-2 flex items-center gap-1.5 overflow-x-auto scrollbar-thin">
+        <button type="button" data-tab="accounts" class="tab-btn flex-1 tap-target px-3 py-2 rounded-lg text-xs font-medium transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="users" class="w-4 h-4"></i>
+          Akun AI
+        </button>
+        <button type="button" data-tab="proxies" class="tab-btn flex-1 tap-target px-3 py-2 rounded-lg text-xs font-medium transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="network" class="w-4 h-4"></i>
+          Proxy Pool
+        </button>
+        <button type="button" data-tab="security" class="tab-btn flex-1 tap-target px-3 py-2 rounded-lg text-xs font-medium transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="lock" class="w-4 h-4"></i>
+          Keamanan
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 space-y-5">
+      <!-- KPI Overview Row -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" aria-label="Ringkasan statistik">
+        <div class="bg-studio-900 border border-zinc-800 rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div>
+            <p class="text-xs text-zinc-400">Total Akun</p>
+            <p id="kpiTotal" class="text-2xl font-bold text-white mt-0.5 tabular-nums">0</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-zinc-800/80 flex items-center justify-center text-zinc-300">
+            <i data-lucide="layers" class="w-5 h-5"></i>
+          </div>
+        </div>
+        <div class="bg-studio-900 border border-zinc-800 rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div>
+            <p class="text-xs text-zinc-400">Siap Pakai</p>
+            <p id="kpiActive" class="text-2xl font-bold text-emerald-400 mt-0.5 tabular-nums">0</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+            <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+          </div>
+        </div>
+        <div class="bg-studio-900 border border-zinc-800 rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div>
+            <p class="text-xs text-zinc-400">Kuota Menipis</p>
+            <p id="kpiLow" class="text-2xl font-bold text-amber-400 mt-0.5 tabular-nums">0</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
+            <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+          </div>
+        </div>
+        <div class="bg-studio-900 border border-zinc-800 rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div>
+            <p class="text-xs text-zinc-400">Proxy Tersimpan</p>
+            <p id="kpiProxy" class="text-2xl font-bold text-sky-400 mt-0.5 tabular-nums">0</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-400">
+            <i data-lucide="globe" class="w-5 h-5"></i>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 1: ACCOUNTS -->
+      <section id="view-accounts" class="tab-view space-y-4">
+        <!-- Safety Info Banner -->
+        <div class="bg-studio-900 border border-emerald-500/20 rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-start sm:items-center gap-2.5 text-xs text-zinc-300">
+            <i data-lucide="info" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5 sm:mt-0"></i>
+            <span>Data hanya disimpan di browser ini (<code class="text-emerald-300">localStorage</code>). Aplikasi <strong>tidak pernah</strong> meminta kata sandi, cookie, atau token login. Gunakan profil browser terpisah untuk perpindahan akun yang aman.</span>
+          </div>
+          <button type="button" id="btnShowGuide" class="text-xs font-medium text-emerald-400 hover:text-emerald-300 whitespace-nowrap self-start sm:self-center">
+            Cara Pakai Aman &rarr;
+          </button>
+        </div>
+
+        <!-- Filters & Search Bar -->
+        <div class="bg-studio-900 border border-zinc-800 rounded-2xl p-3.5 sm:p-4 space-y-3">
+          <div class="flex flex-col md:flex-row md:items-center gap-3">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input id="searchInput" type="text" placeholder="Cari nama akun, platform, email, atau profil browser..." class="w-full tap-target bg-studio-950 border border-zinc-800 focus:border-emerald-500/60 focus:outline-none rounded-xl pl-10 pr-4 py-2 text-zinc-100 placeholder-zinc-500 transition-colors" />
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="statusFilter" class="tap-target bg-studio-950 border border-zinc-800 focus:border-emerald-500/60 focus:outline-none rounded-xl px-3 py-2 text-zinc-200">
+                <option value="all">Semua Status</option>
+                <option value="aktif">Aktif</option>
+                <option value="menipis">Hampir Habis</option>
+                <option value="habis">Habis</option>
+                <option value="istirahat">Istirahat</option>
+              </select>
+              <button type="button" id="btnResetAllQuotas" title="Reset semua kuota ke 0" class="tap-target px-3 py-2 rounded-xl text-xs font-medium bg-studio-950 hover:bg-studio-800 border border-zinc-800 text-zinc-300 transition-colors whitespace-nowrap flex items-center gap-1.5">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                Reset Semua
+              </button>
+            </div>
+          </div>
+
+          <!-- Platform Chips -->
+          <div id="platformChips" class="flex items-center gap-2 overflow-x-auto scrollbar-thin pb-0.5"></div>
+        </div>
+
+        <!-- Account Cards Grid -->
+        <div id="accountsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+
+        <!-- Empty State -->
+        <div id="accountsEmpty" class="hidden bg-studio-900 border border-dashed border-zinc-800 rounded-2xl p-10 text-center space-y-3">
+          <div class="w-12 h-12 rounded-2xl bg-zinc-800/70 mx-auto flex items-center justify-center text-zinc-400">
+            <i data-lucide="inbox" class="w-6 h-6"></i>
+          </div>
+          <p class="text-sm font-medium text-zinc-200">Tidak ada akun yang cocok dengan filter</p>
+          <p class="text-xs text-zinc-400">Coba ubah kata kunci pencarian atau tambahkan akun baru.</p>
+          <button type="button" id="btnClearFilters" class="tap-target inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium bg-studio-800 hover:bg-zinc-700 text-zinc-200 transition-colors">
+            Bersihkan Filter
+          </button>
+        </div>
+      </section>
+
+      <!-- TAB 2: PROXY POOL -->
+      <section id="view-proxies" class="tab-view hidden space-y-4">
+        <div class="bg-amber-500/10 border border-amber-500/25 rounded-2xl p-4 flex items-start gap-3">
+          <i data-lucide="shield-alert" class="w-5 h-5 text-amber-400 shrink-0 mt-0.5"></i>
+          <div class="text-xs text-amber-100/90 space-y-1">
+            <p class="font-semibold text-amber-300">Kebijakan Keamanan Proxy Pool</p>
+            <p class="text-zinc-300">Versi aman ini <strong>tidak otomatis mengunduh proxy publik gratis</strong> dari internet karena proxy gratis rawan tidak stabil dan bisa mencatat trafik. Masukkan hanya proxy tepercaya milikmu secara manual atau tempel daftar berformat teks/YAML.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <!-- Add / Import Proxy Form -->
+          <div class="bg-studio-900 border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+                <i data-lucide="plus-circle" class="w-4 h-4 text-sky-400"></i>
+                Tambah / Impor Proxy
+              </h2>
+            </div>
+
+            <form id="proxyForm" class="space-y-3">
+              <div>
+                <label class="block text-xs text-zinc-400 mb-1" for="proxyLabel">Label / Nama</label>
+                <input id="proxyLabel" type="text" placeholder="Contoh: SG-Private-01" class="w-full tap-target bg-studio-950 border border-zinc-800 focus:border-sky-500/60 focus:outline-none rounded-xl px-3 py-2 text-zinc-100 placeholder-zinc-500" />
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="block text-xs text-zinc-400 mb-1" for="proxyProtocol">Protokol</label>
+                  <select id="proxyProtocol" class="w-full tap-target bg-studio-950 border border-zinc-800 focus:border-sky-500/60 focus:outline-none rounded-xl px-2.5 py-2 text-zinc-100">
+                    <option value="HTTPS">HTTPS</option>
+                    <option value="HTTP">HTTP</option>
+                    <option value="SOCKS5">SOCKS5</option>
+                  </select>
+                </div>
+                <div class="col-span-2">
+                  <label class="block text-xs text-zinc-400 mb-1" for="proxyEndpoint">Host:Port</label>
+                  <input id="proxyEndpoint" type="text" required placeholder="123.45.67.89:8080" class="w-full tap-target bg-studio-950 border border-zinc-800 focus:border-sky-500/60 focus:outline-none rounded-xl px-3 py-2 text-zinc-100 placeholder-zinc-500" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-xs text-zinc-400 mb-1" for="proxyRegion">Region</label>
+                  <input id="proxyRegion" type="text" placeholder="SG / US / ID" class="w-full tap-target bg-studio-950 border border-zinc-800 focus:border-sky-500/60 focus:outline-none rounded-xl px-3 py-2 text-zinc-100 placeholder-zinc-500" />
+                </div>
+                <div>
+                  <label class="block text-xs text-zinc-400 mb-1" for="proxyStatus">Status</label>
+                  <select id="proxyStatus" class="w-full tap-target bg-studio-950 border border-zinc-800 focus:border-sky-500/60 focus:outline-none rounded-xl px-2.5 py-2 text-zinc-100">
+                    <option value="aktif">Aktif</option>
+                    <option value="cadangan">Cadangan</option>
+                    <option value="nonaktif">Nonaktif</option>
+                  </select>
+                </div>
+              </div>
+              <button type="submit" class="w-full tap-target bg-sky-500 hover:bg-sky-400 text-zinc-950 font-medium text-sm rounded-xl py-2.5 transition-colors flex items-center justify-center gap-1.5">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                Simpan Proxy
+              </button>
+            </form>
+
+            <div class="border-t border-zinc-800 pt-4 space-y-2.5">
+              <label class="block text-xs font-medium text-zinc-300" for="bulkProxyInput">Impor Massal (TXT / YAML sederhana)</label>
+              <textarea id="bulkProxyInput" rows="3" placeholder="Tempel satu per baris:&#10;http://10.0.0.1:8080&#10;socks5://10.0.0.2:1080" class="w-full bg-studio-950 border border-zinc-800 focus:border-sky-500/60 focus:outline-none rounded-xl px-3 py-2 text-xs text-zinc-200 placeholder-zinc-500 font-mono"></textarea>
+              <button type="button" id="btnBulkImportProxy" class="w-full tap-target bg-studio-800 hover:bg-zinc-700 text-zinc-100 text-xs font-medium rounded-xl py-2 transition-colors flex items-center justify-center gap-1.5">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                Impor ke Pool Lokal
+              </button>
+            </div>
+          </div>
+
+          <!-- Proxy List -->
+          <div class="lg:col-span-2 bg-studio-900 border border-zinc-800 rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <h2 class="text-sm font-semibold text-white">Daftar Proxy Lokal</h2>
+              <div class="flex items-center gap-2">
+                <select id="proxyFilter" class="tap-target bg-studio-950 border border-zinc-800 rounded-xl px-3 py-1.5 text-xs text-zinc-200">
+                  <option value="all">Semua Status</option>
+                  <option value="aktif">Aktif</option>
+                  <option value="cadangan">Cadangan</option>
+                  <option value="nonaktif">Nonaktif</option>
+                </select>
+                <button type="button" id="btnCopyActiveProxies" class="tap-target px-3 py-1.5 rounded-xl text-xs font-medium bg-studio-950 hover:bg-studio-800 border border-zinc-800 text-zinc-300 transition-colors whitespace-nowrap">
+                  Salin Aktif
+                </button>
+              </div>
+            </div>
+
+            <div id="proxyList" class="space-y-2.5 flex-1"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: LOG & SECURITY -->
+      <section id="view-security" class="tab-view hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <!-- Security Audit Card -->
+          <div class="bg-studio-900 border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-4">
+            <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+              <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+              Audit Keamanan Aplikasi
+            </h2>
+            <ul class="space-y-2.5 text-xs text-zinc-300">
+              <li class="flex items-start gap-2">
+                <i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
+                <span><strong>Tanpa Backend &amp; Telemetri:</strong> Tidak ada data akun yang dikirim keluar dari browser.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
+                <span><strong>Tanpa Cookie / Password Vault:</strong> Aplikasi hanya mencatat metadata akun (label, kuota, link, profil browser).</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
+                <span><strong>Tanpa Proxy Publik Otomatis:</strong> Daftar proxy sepenuhnya berasal dari input manualmu.</span>
+              </li>
+              <li class="flex it
