@@ -1,0 +1,17 @@
+{
+  "name": "safemulti-android",
+  "version": "1.0.0",
+  "description": "SafeMulti — Pengelola Akun AI & Proxy Lokal (Capacitor Android Wrapper)",
+  "private": true,
+  "scripts": {
+    "build:init": "npx cap add android && npx cap sync android",
+    "sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "appId": "com.safemulti.manager",
+  "appName": "SafeMulti",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
