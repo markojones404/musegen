@@ -2,330 +2,431 @@
 <html lang="id" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SafeMulti — Pengelola Banyak Akun AI &amp; Proxy Lokal</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
-          colors: {
-            studio: {
-              950: '#0a0a0b',
-              900: '#111114',
-              850: '#16161a',
-              800: '#1e1e24',
-              700: '#27272e'
-            }
-          }
-        }
-      }
-    };
-  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SafeMulti v3 — Multi-Account AI Workspace</title>
   <style>
-    * { box-sizing: border-box; }
-    html, body {
-      background-color: #0a0a0b;
-      color: #f4f4f5;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      overflow-x: hidden;
+    :root {
+      --bg: #08080a;
+      --surface: #111115;
+      --surface-2: #17171d;
+      --surface-3: #22222b;
+      --border: #262630;
+      --border-strong: #393947;
+      --text: #f4f4f6;
+      --muted: #a1a1b0;
+      --dim: #717182;
+      --emerald: #34d399;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --emerald-bd: rgba(52, 211, 153, 0.36);
+      --amber: #fbbf24;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --amber-bd: rgba(251, 191, 36, 0.36);
+      --rose: #fb7185;
+      --rose-bg: rgba(244, 63, 94, 0.14);
+      --rose-bd: rgba(251, 113, 133, 0.36);
+      --sky: #38bdf8;
+      --sky-bg: rgba(14, 165, 233, 0.14);
+      --sky-bd: rgba(56, 189, 248, 0.36);
+      --violet: #a78bfa;
+      --violet-bg: rgba(139, 92, 246, 0.15);
+      --violet-bd: rgba(167, 139, 250, 0.36);
+      --orange: #fb923c;
+      --orange-bg: rgba(249, 115, 22, 0.15);
+      --orange-bd: rgba(251, 146, 60, 0.36);
+      --teal: #2dd4bf;
+      --teal-bg: rgba(45, 212, 191, 0.14);
+      --teal-bd: rgba(45, 212, 191, 0.36);
+      --radius: 15px;
+      --radius-sm: 10px;
     }
-    .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
-    .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
-    .scrollbar-thin::-webkit-scrollbar-thumb { background: #27272e; border-radius: 9999px; }
-    .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
-    input, select, textarea { font-size: 16px; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, a, select, input, textarea { font-family: inherit; touch-action: manipulation; }
+    button { cursor: pointer; border: none; background: transparent; color: inherit; }
+    a { color: inherit; text-decoration: none; }
+    input, select, textarea {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      width: 100%;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
     @media (min-width: 768px) {
       input, select, textarea { font-size: 14px; }
     }
-    .tap-target { min-height: 40px; }
-    @media (max-width: 640px) {
-      .tap-target { min-height: 44px; }
+    input:focus, select:focus, textarea:focus { border-color: var(--emerald); }
+    textarea { resize: vertical; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--emerald); font-size: 0.92em; }
+    .hidden { display: none !important; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(8, 8, 10, 0.92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding-top: env(safe-area-inset-top, 0px);
     }
+    .header-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 11px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 11px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(56, 189, 248, 0.18));
+      border: 1px solid var(--emerald-bd);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--emerald); flex-shrink: 0;
+    }
+    .brand-title { font-size: 15px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 7px; }
+    .brand-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pill-live {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 2px 7px; border-radius: 999px;
+      font-size: 10px; font-weight: 600;
+      background: var(--emerald-bg); color: var(--emerald); border: 1px solid var(--emerald-bd);
+    }
+    .dot-live { width: 5px; height: 5px; border-radius: 50%; background: var(--emerald); }
+
+    /* Desktop Nav */
+    .nav-desktop {
+      display: none;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+    }
+    @media (min-width: 860px) { .nav-desktop { display: flex; } }
+    .tab-btn {
+      min-height: 36px;
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+    .tab-btn.active { background: var(--surface-3); color: #fff; }
+    .tab-btn:hover:not(.active) { color: #fff; }
+
+    /* Bottom Mobile Nav */
+    .bottom-nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      z-index: 45;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      background: rgba(17, 17, 21, 0.96);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+    }
+    @media (min-width: 860px) { .bottom-nav { display: none; } }
+    .bnav-btn {
+      min-height: 48px;
+      border-radius: 11px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      font-size: 10px; font-weight: 600; color: var(--muted);
+      transition: background 0.15s, color 0.15s;
+    }
+    .bnav-btn.active { background: var(--emerald-bg); color: var(--emerald); }
+
+    .header-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+
+    /* Buttons */
+    .btn {
+      min-height: 40px; padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 13px; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: opacity 0.15s, background 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+    .btn-sm { min-height: 36px; padding: 6px 10px; font-size: 12px; }
+    .btn-xs { min-height: 32px; padding: 4px 8px; font-size: 11px; border-radius: 8px; }
+    .btn-icon { min-width: 36px; min-height: 36px; padding: 6px; border-radius: 9px; }
+    .btn-primary { background: var(--emerald); color: #052e16; }
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-sky { background: var(--sky); color: #082f49; }
+    .btn-amber { background: var(--amber-bg); border: 1px solid var(--amber-bd); color: var(--amber); }
+    .btn-ghost { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+    .btn-ghost:hover { background: var(--surface-3); border-color: var(--border-strong); }
+    .btn-soft-emerald { background: var(--emerald-bg); border: 1px solid var(--emerald-bd); color: var(--emerald); }
+    .btn-soft-emerald:hover { background: rgba(16, 185, 129, 0.24); }
+    .btn-danger { background: #e11d48; color: #fff; }
+    .btn-danger-ghost { background: var(--bg); border: 1px solid var(--border); color: var(--muted); }
+    .btn-danger-ghost:hover { background: var(--rose-bg); border-color: var(--rose-bd); color: var(--rose); }
+    .btn-text-danger { color: var(--muted); }
+    .btn-text-danger:hover { color: var(--rose); background: var(--rose-bg); }
+    .hide-xs { display: none; }
+    @media (min-width: 560px) { .hide-xs { display: inline-flex; } }
+
+    /* Main */
+    .main {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 14px 16px calc(86px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    @media (min-width: 860px) { .main { padding-bottom: 32px; } }
+
+    /* Active Command Strip */
+    .command-strip {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.11), rgba(56, 189, 248, 0.06) 65%, rgba(139, 92, 246, 0.08));
+      border: 1px solid var(--emerald-bd);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    @media (min-width: 780px) {
+      .command-strip { flex-direction: row; align-items: center; justify-content: space-between; }
+    }
+    .cmd-left { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .cmd-eyebrow { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--emerald); font-weight: 700; }
+    .cmd-title { font-size: 16px; font-weight: 700; color: #fff; }
+    .cmd-sub { font-size: 12px; color: var(--muted); }
+    .cmd-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .timer-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 10px; border-radius: 10px;
+      background: rgba(8, 8, 10, 0.65); border: 1px solid var(--border-strong);
+      font-size: 12px; font-weight: 600; color: #fff;
+    }
+
+    /* KPI Row */
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 820px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 12px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .kpi-label { font-size: 11px; color: var(--muted); }
+    .kpi-value { font-size: 22px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .kpi-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+    /* Panels */
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+    .banner-warn {
+      background: var(--amber-bg); border: 1px solid var(--amber-bd);
+      border-radius: var(--radius); padding: 12px 14px;
+      display: flex; gap: 10px; font-size: 12px; color: #fde68a;
+    }
+
+    /* Filters */
+    .filter-top { display: flex; flex-direction: column; gap: 8px; }
+    @media (min-width: 820px) { .filter-top { flex-direction: row; align-items: center; } }
+    .filter-selects { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filter-selects select { width: auto; min-width: 130px; flex: 1; padding: 9px 10px; }
+    .chips-row { display: flex; gap: 6px; overflow-x: auto; margin-top: 10px; padding-bottom: 2px; }
+    .chip {
+      min-height: 34px; padding: 5px 11px; border-radius: 9px;
+      font-size: 12px; font-weight: 500;
+      background: var(--bg); border: 1px solid var(--border); color: var(--muted);
+      display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    }
+    .chip.active { background: var(--emerald-bg); border-color: var(--emerald-bd); color: var(--emerald); }
+    .chip-count { font-size: 10px; padding: 1px 6px; border-radius: 999px; background: var(--surface-3); color: var(--muted); }
+    .chip.active .chip-count { background: rgba(16, 185, 129, 0.25); color: #d1fae5; }
+
+    /* Cards & Compact List */
+    .cards-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 720px) { .cards-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1120px) { .cards-grid { grid-template-columns: repeat(3, 1fr); } }
+    .cards-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .acc-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 15px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+      transition: border-color 0.15s;
+    }
+    .acc-card.is-current { border-color: var(--emerald); box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.22); }
+    .acc-row {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 11px 13px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .acc-row.is-current { border-color: var(--emerald); }
+
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 7px; border-radius: 6px;
+      font-size: 10px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+    }
+    .b-aktif { background: var(--emerald-bg); border-color: var(--emerald-bd); color: var(--emerald); }
+    .b-menipis { background: var(--amber-bg); border-color: var(--amber-bd); color: var(--amber); }
+    .b-cooldown { background: var(--sky-bg); border-color: var(--sky-bd); color: var(--sky); }
+    .b-habis { background: var(--rose-bg); border-color: var(--rose-bd); color: var(--rose); }
+    .b-istirahat { background: var(--surface-3); border-color: var(--border-strong); color: var(--muted); }
+    .b-muse { background: var(--violet-bg); border-color: var(--violet-bd); color: var(--violet); }
+    .b-gemini { background: var(--sky-bg); border-color: var(--sky-bd); color: var(--sky); }
+    .b-claude { background: var(--orange-bg); border-color: var(--orange-bd); color: var(--orange); }
+    .b-chatgpt { background: var(--emerald-bg); border-color: var(--emerald-bd); color: var(--emerald); }
+    .b-perplexity { background: var(--teal-bg); border-color: var(--teal-bd); color: var(--teal); }
+
+    .acc-title { font-size: 15px; font-weight: 700; color: #fff; margin-top: 7px; word-break: break-word; }
+    .acc-email { font-size: 12px; color: var(--muted); word-break: break-word; }
+
+    .quota-box {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 11px; padding: 9px 11px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .quota-head { display: flex; justify-content: space-between; font-size: 12px; }
+    .progress-track { width: 100%; height: 7px; background: var(--surface-3); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+    .fill-aktif { background: var(--emerald); }
+    .fill-menipis { background: var(--amber); }
+    .fill-cooldown { background: var(--sky); }
+    .fill-habis { background: var(--rose); }
+    .fill-istirahat { background: #717182; }
+    .quota-foot { display: flex; justify-content: space-between; font-size: 11px; color: var(--dim); }
+
+    .meta-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+    .meta-tag {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 8px; border-radius: 7px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      font-size: 11px; color: var(--muted);
+    }
+    .meta-tag.proxy { background: var(--sky-bg); border-color: var(--sky-bd); color: var(--sky); }
+    .acc-notes { font-size: 12px; color: var(--muted); }
+
+    .card-footer { border-top: 1px solid var(--border); padding-top: 10px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; }
+    .btn-group { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+
+    /* Split layout */
+    .split-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 960px) { .split-grid { grid-template-columns: 350px 1fr; align-items: start; } }
+    .stack { display: flex; flex-direction: column; gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    .label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 500; }
+    .section-title { font-size: 14px; font-weight: 700; color: #fff; }
+    .divider { height: 1px; background: var(--border); margin: 4px 0; }
+
+    /* Proxy & Snippets */
+    .item-card {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .snippet-card {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 13px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .snippet-body {
+      font-size: 12px; color: var(--muted);
+      white-space: pre-wrap; word-break: break-word;
+      max-height: 110px; overflow: hidden;
+    }
+    .log-list { display: flex; flex-direction: column; gap: 7px; max-height: 430px; overflow-y: auto; }
+    .log-item {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 12px;
+      display: flex; justify-content: space-between; gap: 10px; font-size: 12px;
+    }
+    .log-time { font-size: 11px; color: var(--dim); white-space: nowrap; flex-shrink: 0; }
+    .audit-list { list-style: none; display: flex; flex-direction: column; gap: 9px; font-size: 12px; color: var(--muted); }
+    .audit-list li { display: flex; align-items: flex-start; gap: 8px; }
+
+    .empty-state {
+      background: var(--surface); border: 1px dashed var(--border-strong);
+      border-radius: var(--radius); padding: 32px 18px;
+      text-align: center; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 9px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: 16px; width: 100%; max-width: 540px;
+      max-height: 90vh; overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .modal-sm { max-width: 390px; }
+    .modal-head {
+      position: sticky; top: 0; background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 11px; }
+    .modal-foot { display: flex; justify-content: flex-end; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border); }
+
+    /* Toast */
+    .toast {
+      position: fixed; left: 50%; bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%); z-index: 80;
+      background: var(--surface-3); border: 1px solid var(--border-strong);
+      color: #fff; padding: 10px 16px; border-radius: 12px;
+      font-size: 12px; font-weight: 500;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6); max-width: 92vw;
+    }
+    @media (min-width: 860px) { .toast { bottom: 22px; } }
+    .toast.err { border-color: var(--rose-bd); color: #fecdd3; }
+    .svg-i { width: 18px; height: 18px; flex-shrink: 0; }
   </style>
 </head>
-<body class="min-h-screen bg-studio-950 text-zinc-100 antialiased">
-  <!-- App Shell -->
-  <div class="min-h-screen flex flex-col">
-    <!-- Top Header -->
-    <header class="sticky top-0 z-30 border-b border-zinc-800/80 bg-studio-950/90 backdrop-blur-md">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
-            <i data-lucide="shield-check" class="w-5 h-5 text-emerald-400"></i>
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <h1 class="text-base sm:text-lg font-semibold tracking-tight text-white truncate">SafeMulti</h1>
-              <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                100% Lokal
-              </span>
-            </div>
-            <p class="text-[11px] text-zinc-400 truncate hidden sm:block">Pengelola Akun AI &amp; Proxy Aman · Tanpa Cookie / Server</p>
-          </div>
+<body>
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg class="svg-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
         </div>
-
-        <!-- Primary Navigation Tabs (Desktop) -->
-        <nav class="hidden md:flex items-center bg-studio-900 border border-zinc-800 rounded-xl p-1 gap-1" aria-label="Navigasi utama">
-          <button type="button" data-tab="accounts" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
-            <i data-lucide="users" class="w-4 h-4"></i>
-            Akun AI
-          </button>
-          <button type="button" data-tab="proxies" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
-            <i data-lucide="network" class="w-4 h-4"></i>
-            Proxy Pool
-          </button>
-          <button type="button" data-tab="security" class="tab-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-2">
-            <i data-lucide="lock" class="w-4 h-4"></i>
-            Log &amp; Keamanan
-          </button>
-        </nav>
-
-        <!-- Action Button -->
-        <div class="flex items-center gap-2 shrink-0">
-          <button type="button" id="btnQuickExport" title="Ekspor Cadangan JSON" class="tap-target hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-zinc-300 bg-studio-900 hover:bg-studio-800 border border-zinc-800 transition-colors">
-            <i data-lucide="download" class="w-4 h-4"></i>
-            Backup
-          </button>
-          <button type="button" id="btnAddAccount" class="tap-target inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-zinc-950 bg-emerald-400 hover:bg-emerald-300 transition-colors shadow-sm shadow-emerald-500/20">
-            <i data-lucide="plus" class="w-4 h-4"></i>
-            <span>Tambah Akun</span>
-          </button>
+        <div style="min-width:0">
+          <div class="brand-title"><span>SafeMulti</span><span class="pill-live"><span class="dot-live"></span>v3</span></div>
+          <div class="brand-sub">AI Workspace · 100% Offline &amp; Aman</div>
         </div>
       </div>
 
-      <!-- Mobile Tabs -->
-      <div class="md:hidden border-t border-zinc-800/80 px-4 py-2 flex items-center gap-1.5 overflow-x-auto scrollbar-thin">
-        <button type="button" data-tab="accounts" class="tab-btn flex-1 tap-target px-3 py-2 rounded-lg text-xs font-medium transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap">
-          <i data-lucide="users" class="w-4 h-4"></i>
-          Akun AI
-        </button>
-        <button type="button" data-tab="proxies" class="tab-btn flex-1 tap-target px-3 py-2 rounded-lg text-xs font-medium transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap">
-          <i data-lucide="network" class="w-4 h-4"></i>
-          Proxy Pool
-        </button>
-        <button type="button" data-tab="security" class="tab-btn flex-1 tap-target px-3 py-2 rounded-lg text-xs font-medium transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap">
-          <i data-lucide="lock" class="w-4 h-4"></i>
-          Keamanan
-        </button>
-      </div>
-    </header>
-
-    <!-- Main Container -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 space-y-5">
-      <!-- KPI Overview Row -->
-      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" aria-label="Ringkasan statistik">
-        <div class="bg-studio-900 border border-zinc-800 rounded-2xl p-4 flex items-center justify-between gap-3">
-          <div>
-            <p class="text-xs text-zinc-400">Total Akun</p>
-            <p id="kpiTotal" class="text-2xl font-bold text-white mt-0.5 tabular-nums">0</p>
-          </div>
-          <div class="w-10 h-10 rounded-xl bg-zinc-800/80 flex items-center justify-center text-zinc-300">
-            <i data-lucide="layers" class="w-5 h-5"></i>
-          </div>
-        </div>
-        <div class="bg-studio-900 border border-zinc-800 rounded-2xl p-4 flex items-center justify-between gap-3">
-          <div>
-            <p class="text-xs text-zinc-400">Siap Pakai</p>
-            <p id="kpiActive" class="text-2xl font-bold text-emerald-400 mt-0.5 tabular-nums">0</p>
-          </div>
-          <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
-            <i data-lucide="check-circle-2" class="w-5 h-5"></i>
-          </div>
-        </div>
-        <div class="bg-studio-900 border border-zinc-800 rounded-2xl p-4 flex items-center justify-between gap-3">
-          <div>
-            <p class="text-xs text-zinc-400">Kuota Menipis</p>
-            <p id="kpiLow" class="text-2xl font-bold text-amber-400 mt-0.5 tabular-nums">0</p>
-          </div>
-          <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
-            <i data-lucide="alert-triangle" class="w-5 h-5"></i>
-          </div>
-        </div>
-        <div class="bg-studio-900 border border-zinc-800 rounded-2xl p-4 flex items-center justify-between gap-3">
-          <div>
-            <p class="text-xs text-zinc-400">Proxy Tersimpan</p>
-            <p id="kpiProxy" class="text-2xl font-bold text-sky-400 mt-0.5 tabular-nums">0</p>
-          </div>
-          <div class="w-10 h-10 rounded-xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-400">
-            <i data-lucide="globe" class="w-5 h-5"></i>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 1: ACCOUNTS -->
-      <section id="view-accounts" class="tab-view space-y-4">
-        <!-- Safety Info Banner -->
-        <div class="bg-studio-900 border border-emerald-500/20 rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div class="flex items-start sm:items-center gap-2.5 text-xs text-zinc-300">
-            <i data-lucide="info" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5 sm:mt-0"></i>
-            <span>Data hanya disimpan di browser ini (<code class="text-emerald-300">localStorage</code>). Aplikasi <strong>tidak pernah</strong> meminta kata sandi, cookie, atau token login. Gunakan profil browser terpisah untuk perpindahan akun yang aman.</span>
-          </div>
-          <button type="button" id="btnShowGuide" class="text-xs font-medium text-emerald-400 hover:text-emerald-300 whitespace-nowrap self-start sm:self-center">
-            Cara Pakai Aman &rarr;
-          </button>
-        </div>
-
-        <!-- Filters & Search Bar -->
-        <div class="bg-studio-900 border border-zinc-800 rounded-2xl p-3.5 sm:p-4 space-y-3">
-          <div class="flex flex-col md:flex-row md:items-center gap-3">
-            <div class="relative flex-1">
-              <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-              <input id="searchInput" type="text" placeholder="Cari nama akun, platform, email, atau profil browser..." class="w-full tap-target bg-studio-950 border border-zinc-800 focus:border-emerald-500/60 focus:outline-none rounded-xl pl-10 pr-4 py-2 text-zinc-100 placeholder-zinc-500 transition-colors" />
-            </div>
-            <div class="flex items-center gap-2">
-              <select id="statusFilter" class="tap-target bg-studio-950 border border-zinc-800 focus:border-emerald-500/60 focus:outline-none rounded-xl px-3 py-2 text-zinc-200">
-                <option value="all">Semua Status</option>
-                <option value="aktif">Aktif</option>
-                <option value="menipis">Hampir Habis</option>
-                <option value="habis">Habis</option>
-                <option value="istirahat">Istirahat</option>
-              </select>
-              <button type="button" id="btnResetAllQuotas" title="Reset semua kuota ke 0" class="tap-target px-3 py-2 rounded-xl text-xs font-medium bg-studio-950 hover:bg-studio-800 border border-zinc-800 text-zinc-300 transition-colors whitespace-nowrap flex items-center gap-1.5">
-                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                Reset Semua
-              </button>
-            </div>
-          </div>
-
-          <!-- Platform Chips -->
-          <div id="platformChips" class="flex items-center gap-2 overflow-x-auto scrollbar-thin pb-0.5"></div>
-        </div>
-
-        <!-- Account Cards Grid -->
-        <div id="accountsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
-
-        <!-- Empty State -->
-        <div id="accountsEmpty" class="hidden bg-studio-900 border border-dashed border-zinc-800 rounded-2xl p-10 text-center space-y-3">
-          <div class="w-12 h-12 rounded-2xl bg-zinc-800/70 mx-auto flex items-center justify-center text-zinc-400">
-            <i data-lucide="inbox" class="w-6 h-6"></i>
-          </div>
-          <p class="text-sm font-medium text-zinc-200">Tidak ada akun yang cocok dengan filter</p>
-          <p class="text-xs text-zinc-400">Coba ubah kata kunci pencarian atau tambahkan akun baru.</p>
-          <button type="button" id="btnClearFilters" class="tap-target inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium bg-studio-800 hover:bg-zinc-700 text-zinc-200 transition-colors">
-            Bersihkan Filter
-          </button>
-        </div>
-      </section>
-
-      <!-- TAB 2: PROXY POOL -->
-      <section id="view-proxies" class="tab-view hidden space-y-4">
-        <div class="bg-amber-500/10 border border-amber-500/25 rounded-2xl p-4 flex items-start gap-3">
-          <i data-lucide="shield-alert" class="w-5 h-5 text-amber-400 shrink-0 mt-0.5"></i>
-          <div class="text-xs text-amber-100/90 space-y-1">
-            <p class="font-semibold text-amber-300">Kebijakan Keamanan Proxy Pool</p>
-            <p class="text-zinc-300">Versi aman ini <strong>tidak otomatis mengunduh proxy publik gratis</strong> dari internet karena proxy gratis rawan tidak stabil dan bisa mencatat trafik. Masukkan hanya proxy tepercaya milikmu secara manual atau tempel daftar berformat teks/YAML.</p>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <!-- Add / Import Proxy Form -->
-          <div class="bg-studio-900 border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-4">
-            <div class="flex items-center justify-between">
-              <h2 class="text-sm font-semibold text-white flex items-center gap-2">
-                <i data-lucide="plus-circle" class="w-4 h-4 text-sky-400"></i>
-                Tambah / Impor Proxy
-              </h2>
-            </div>
-
-            <form id="proxyForm" class="space-y-3">
-              <div>
-                <label class="block text-xs text-zinc-400 mb-1" for="proxyLabel">Label / Nama</label>
-                <input id="proxyLabel" type="text" placeholder="Contoh: SG-Private-01" class="w-full tap-target bg-studio-950 border border-zinc-800 focus:border-sky-500/60 focus:outline-none rounded-xl px-3 py-2 text-zinc-100 placeholder-zinc-500" />
-              </div>
-              <div class="grid grid-cols-3 gap-2">
-                <div>
-                  <label class="block text-xs text-zinc-400 mb-1" for="proxyProtocol">Protokol</label>
-                  <select id="proxyProtocol" class="w-full tap-target bg-studio-950 border border-zinc-800 focus:border-sky-500/60 focus:outline-none rounded-xl px-2.5 py-2 text-zinc-100">
-                    <option value="HTTPS">HTTPS</option>
-                    <option value="HTTP">HTTP</option>
-                    <option value="SOCKS5">SOCKS5</option>
-                  </select>
-                </div>
-                <div class="col-span-2">
-                  <label class="block text-xs text-zinc-400 mb-1" for="proxyEndpoint">Host:Port</label>
-                  <input id="proxyEndpoint" type="text" required placeholder="123.45.67.89:8080" class="w-full tap-target bg-studio-950 border border-zinc-800 focus:border-sky-500/60 focus:outline-none rounded-xl px-3 py-2 text-zinc-100 placeholder-zinc-500" />
-                </div>
-              </div>
-              <div class="grid grid-cols-2 gap-2">
-                <div>
-                  <label class="block text-xs text-zinc-400 mb-1" for="proxyRegion">Region</label>
-                  <input id="proxyRegion" type="text" placeholder="SG / US / ID" class="w-full tap-target bg-studio-950 border border-zinc-800 focus:border-sky-500/60 focus:outline-none rounded-xl px-3 py-2 text-zinc-100 placeholder-zinc-500" />
-                </div>
-                <div>
-                  <label class="block text-xs text-zinc-400 mb-1" for="proxyStatus">Status</label>
-                  <select id="proxyStatus" class="w-full tap-target bg-studio-950 border border-zinc-800 focus:border-sky-500/60 focus:outline-none rounded-xl px-2.5 py-2 text-zinc-100">
-                    <option value="aktif">Aktif</option>
-                    <option value="cadangan">Cadangan</option>
-                    <option value="nonaktif">Nonaktif</option>
-                  </select>
-                </div>
-              </div>
-              <button type="submit" class="w-full tap-target bg-sky-500 hover:bg-sky-400 text-zinc-950 font-medium text-sm rounded-xl py-2.5 transition-colors flex items-center justify-center gap-1.5">
-                <i data-lucide="plus" class="w-4 h-4"></i>
-                Simpan Proxy
-              </button>
-            </form>
-
-            <div class="border-t border-zinc-800 pt-4 space-y-2.5">
-              <label class="block text-xs font-medium text-zinc-300" for="bulkProxyInput">Impor Massal (TXT / YAML sederhana)</label>
-              <textarea id="bulkProxyInput" rows="3" placeholder="Tempel satu per baris:&#10;http://10.0.0.1:8080&#10;socks5://10.0.0.2:1080" class="w-full bg-studio-950 border border-zinc-800 focus:border-sky-500/60 focus:outline-none rounded-xl px-3 py-2 text-xs text-zinc-200 placeholder-zinc-500 font-mono"></textarea>
-              <button type="button" id="btnBulkImportProxy" class="w-full tap-target bg-studio-800 hover:bg-zinc-700 text-zinc-100 text-xs font-medium rounded-xl py-2 transition-colors flex items-center justify-center gap-1.5">
-                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-                Impor ke Pool Lokal
-              </button>
-            </div>
-          </div>
-
-          <!-- Proxy List -->
-          <div class="lg:col-span-2 bg-studio-900 border border-zinc-800 rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <h2 class="text-sm font-semibold text-white">Daftar Proxy Lokal</h2>
-              <div class="flex items-center gap-2">
-                <select id="proxyFilter" class="tap-target bg-studio-950 border border-zinc-800 rounded-xl px-3 py-1.5 text-xs text-zinc-200">
-                  <option value="all">Semua Status</option>
-                  <option value="aktif">Aktif</option>
-                  <option value="cadangan">Cadangan</option>
-                  <option value="nonaktif">Nonaktif</option>
-                </select>
-                <button type="button" id="btnCopyActiveProxies" class="tap-target px-3 py-1.5 rounded-xl text-xs font-medium bg-studio-950 hover:bg-studio-800 border border-zinc-800 text-zinc-300 transition-colors whitespace-nowrap">
-                  Salin Aktif
-                </button>
-              </div>
-            </div>
-
-            <div id="proxyList" class="space-y-2.5 flex-1"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 3: LOG & SECURITY -->
-      <section id="view-security" class="tab-view hidden space-y-4">
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <!-- Security Audit Card -->
-          <div class="bg-studio-900 border border-zinc-800 rounded-2xl p-4 sm:p-5 space-y-4">
-            <h2 class="text-sm font-semibold text-white flex items-center gap-2">
-              <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
-              Audit Keamanan Aplikasi
-            </h2>
-            <ul class="space-y-2.5 text-xs text-zinc-300">
-              <li class="flex items-start gap-2">
-                <i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
-                <span><strong>Tanpa Backend &amp; Telemetri:</strong> Tidak ada data akun yang dikirim keluar dari browser.</span>
-              </li>
-              <li class="flex items-start gap-2">
-                <i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
-                <span><strong>Tanpa Cookie / Password Vault:</strong> Aplikasi hanya mencatat metadata akun (label, kuota, link, profil browser).</span>
-              </li>
-              <li class="flex items-start gap-2">
-                <i data-lucide="check" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
-                <span><strong>Tanpa Proxy Publik Otomatis:</strong> Daftar proxy sepenuhnya berasal dari input manualmu.</span>
-              </li>
-              <li class="flex it
+      <nav class="nav-desktop" aria-label="Navigasi utama">
+        <button type="button" class="tab-btn active" data-tab="accounts">Akun AI</button>
+        <button type="button" class="tab-btn" data-tab="prompts">Prompt Vault</button>
+        <button type="button" class="tab-btn" data-tab="pr
